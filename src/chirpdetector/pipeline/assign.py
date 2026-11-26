@@ -45,7 +45,9 @@ On the sim_v4 test true positives this is well calibrated (expected
 calibration error 0.013, mean confidence 0.925 vs accuracy 0.914; 10 equal
 bins). The simulated emitter tracks are noise-free, so on real tracks the
 error is larger by the tracker's error, and the confidence is an upper
-bound; ``p_untracked`` is an assumption, not a fit. Fit:
+bound; ``p_untracked`` is an assumption, not a fit. Fit and calibration
+check: ``scripts/fit_assign_error_model.py`` (exits 1 if it no longer
+reproduces `SIM_V4_DUALHEAD`), on the candidate table in
 ``/mnt/data1/chirp_v2/detections/calibration/`` (README.md).
 
 The tolerance (default 20 Hz, as v1's) keeps 98.9% of the sim true
