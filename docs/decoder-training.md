@@ -84,6 +84,23 @@ RUN/
   bundle/                  the params bundle
 ```
 
+## Refitting the calibration without some templates
+
+If chirp templates turn out to be faulty after training, refit the
+calibration without their validation boxes; the weights stay as they are:
+
+```bash
+chirpdetector train params-recalibrate RUN --out NEW_BUNDLE \
+    --exclude-template 1598 --reason "octave error in the template's trace"
+```
+
+It refits from `RUN/val_predictions.parquet` (with each box's template from
+the sample set), after checking that a refit on all rows gives the bundle's
+calibration and `uncertain` thresholds back exactly. The new bundle has the
+same `weights.pt`, the refitted calibration and thresholds, and records the
+source bundle, the excluded templates with their number of boxes and the
+reason under `training.recalibration`. Evaluate it like any bundle.
+
 ## Evaluation
 
 `chirpdetector evaluate params BUNDLE --scenes SCENES` predicts the test

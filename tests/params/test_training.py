@@ -505,3 +505,90 @@ def test_predict_span_gives_the_decoder_the_training_crop(
     assert not at_inference.canvas_shifted.any()
     np.testing.assert_array_equal(at_inference.crops, in_training.crops)
     np.testing.assert_array_equal(at_inference.scalars, in_training.scalars)
+
+
+# ------------------------------------------------------------ recalibration
+
+
+def _val_templates(run: Path) -> pd.Series:
+    """Template id of each calibration box of a run (val_predictions order)."""
+    bundle = load_params_bundle(run / "bundle")
+    samples = pd.read_parquet(
+        Path(bundle.training["samples_path"]) / "samples.parquet",
+        columns=["row", "template_id"],
+    )
+    rows = pd.read_parquet(run / "val_predictions.parquet", columns=["row"])
+    return rows.merge(samples, on="row", how="left")["template_id"]
+
+
+def test_recalibration_keeps_the_weights_and_drops_the_templates(
+    footprint_run: Path, tmp_path: Path
+) -> None:
+    from chirpdetector.params.recalibration import recalibrate_run
+
+    source = load_params_bundle(footprint_run / "bundle")
+    template = int(_val_templates(footprint_run).value_counts().index[-1])
+    new = recalibrate_run(
+        footprint_run, tmp_path / "new", exclude_templates=[template], reason="test"
+    )
+    assert new.weights_sha256 == source.weights_sha256
+    info = new.training["recalibration"]
+    assert info["excluded_template_ids"] == [template]
+    n_out = info["excluded_boxes"][str(template)]
+    assert n_out > 0
+    assert new.training["n_calibration"] == info["n_calibration_before"] - n_out
+    assert new.calibration.fitted_on["excluded_template_ids"] == [template]
+    assert set(new.domain["sigma_threshold"]) == set(source.domain["sigma_threshold"])
+    assert new.domain["scalar_range"] == source.domain["scalar_range"]
+    assert new.detector == source.detector
+    # the estimator uses the new calibration with the old weights
+    ParamsEstimator(new.path, device="cpu")
+
+
+def test_recalibration_refuses_foreign_predictions_and_unknown_templates(
+    footprint_run: Path, tmp_path: Path
+) -> None:
+    import shutil
+
+    from chirpdetector.params.recalibration import recalibrate_run
+
+    templates = _val_templates(footprint_run)
+    absent = int(templates.max()) + 1000
+    with pytest.raises(ValueError, match="no calibration box"):
+        recalibrate_run(
+            footprint_run, tmp_path / "a", exclude_templates=[absent], reason="test"
+        )
+    with pytest.raises(ValueError, match="reason"):
+        recalibrate_run(footprint_run, tmp_path / "b", exclude_templates=[], reason=" ")
+    # predictions that are not the bundle's calibration input
+    run = tmp_path / "run"
+    run.mkdir()
+    predictions = pd.read_parquet(footprint_run / "val_predictions.parquet")
+    predictions["mean_log_height_hz"] += 0.01
+    predictions.to_parquet(run / "val_predictions.parquet", index=False)
+    shutil.copytree(footprint_run / "bundle", run / "bundle")
+    with pytest.raises(ValueError, match="does not reproduce"):
+        recalibrate_run(
+            run, tmp_path / "c", exclude_templates=[int(templates.iloc[0])], reason="x"
+        )
+
+
+def test_cli_recalibrates(footprint_run: Path, tmp_path: Path) -> None:
+    template = int(_val_templates(footprint_run).iloc[0])
+    result = runner.invoke(
+        app,
+        [
+            "train",
+            "params-recalibrate",
+            str(footprint_run),
+            "--out",
+            str(tmp_path / "bundle"),
+            "--exclude-template",
+            str(template),
+            "--reason",
+            "test",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert "bundle:" in result.output
+    assert load_params_bundle(tmp_path / "bundle").training["recalibration"]

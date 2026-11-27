@@ -691,6 +691,64 @@ def train_params_command(
     typer.echo(f"bundle: {result.bundle}")
 
 
+@train_app.command("params-recalibrate")
+def train_params_recalibrate_command(
+    run_dir: Annotated[
+        Path,
+        typer.Argument(
+            exists=True,
+            file_okay=False,
+            help="Training run directory (holds val_predictions.parquet).",
+        ),
+    ],
+    out: Annotated[Path, typer.Option(help="New bundle directory (created).")],
+    exclude_template: Annotated[
+        list[int],
+        typer.Option(
+            "--exclude-template",
+            help="Template id whose validation boxes are left out; repeatable.",
+        ),
+    ],
+    reason: Annotated[str, typer.Option(help="Why (stored in the bundle).")],
+    bundle: Annotated[
+        Path | None,
+        typer.Option(exists=True, help="Source bundle (default RUN_DIR/bundle)."),
+    ] = None,
+) -> None:
+    """Refit a decoder's calibration without some templates (same weights).
+
+    Checks that the run's validation predictions reproduce the source
+    bundle's calibration, refits without the given templates' boxes and
+    writes a new bundle (chirpdetector.params.recalibration).
+    """
+    from chirpdetector.bundle import BundleError
+    from chirpdetector.params.recalibration import recalibrate_run
+
+    try:
+        result = recalibrate_run(
+            run_dir,
+            out,
+            exclude_templates=exclude_template,
+            reason=reason,
+            bundle=bundle,
+        )
+    except (BundleError, ValueError, FileExistsError, FileNotFoundError) as err:
+        typer.echo(f"error: {err}", err=True)
+        raise typer.Exit(code=1) from err
+    info = result.training["recalibration"]
+    typer.echo(
+        f"excluded {sum(info['excluded_boxes'].values())} of "
+        f"{info['n_calibration_before']} calibration boxes "
+        f"(templates {info['excluded_template_ids']})"
+    )
+    for name, values in result.training["validation"].items():
+        typer.echo(
+            f"{name}: median |log error| {values['median_abs_log_error_calibrated']:.3f} "
+            "calibrated (val)"
+        )
+    typer.echo(f"bundle: {result.path}")
+
+
 # ------------------------------------------------------------------ bundles
 
 bundle_app = typer.Typer(no_args_is_help=True, help="Model bundles.")

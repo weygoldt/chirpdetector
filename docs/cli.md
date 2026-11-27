@@ -15,6 +15,7 @@ with its default. `-v` before the command turns on debug logging.
 | `dataset validate DATASET` | check a dataset against the contract | [Detector datasets](datasets.md) |
 | `train detector CONFIG --dataset D --run-dir R` | train a detector (dual-head by default, or YOLO26) | [Training a detector](training.md) |
 | `train params CONFIG --scenes S --detector B --run-dir R` | train the chirp-parameter decoder | [Training the decoder](decoder-training.md) |
+| `train params-recalibrate RUN --out O --exclude-template T --reason R` | refit a decoder's calibration without some templates (same weights) | [Training the decoder](decoder-training.md#refitting-the-calibration-without-some-templates) |
 | `evaluate PREDICTIONS... --labels L... --out O` | score detections (also `evaluate detections`) | [Evaluation](evaluation.md) |
 | `evaluate params BUNDLE --scenes S` | evaluate a decoder | [Training the decoder](decoder-training.md#evaluation) |
 | `showcase --snippets S --out O --bundle B` | models side by side on snippets of real recordings | [Evaluation](evaluation.md#showcase) |
