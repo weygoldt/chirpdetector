@@ -518,7 +518,8 @@ def _val_templates(run: Path) -> pd.Series:
         columns=["row", "template_id"],
     )
     rows = pd.read_parquet(run / "val_predictions.parquet", columns=["row"])
-    return rows.merge(samples, on="row", how="left")["template_id"]
+    merged = rows.merge(samples, on="row", how="left")
+    return pd.Series(merged["template_id"])
 
 
 def test_recalibration_keeps_the_weights_and_drops_the_templates(
