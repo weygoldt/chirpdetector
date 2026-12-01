@@ -253,18 +253,21 @@ live track is farther than `tolerance_hz` (20 Hz).
 
 `assign_confidence` is the posterior probability that the chosen track is
 the emitter under a Student-t error model of `emitter_hz` (fitted to the
-released detector's true positives on simulated test scenes: 1.73 degrees
+`models-v1` detector's true positives on simulated test scenes and used
+unchanged with `models-v2`: 1.73 degrees
 of freedom, scale 1.52 Hz; median absolute error 1.29 Hz, 90 % within
 4.7 Hz), with every live track equally likely a priori and a 5 % chance
-that the emitter has no live track. On the simulated test chirps it is well
-calibrated (expected calibration error 0.013). Simulated tracks are
+that the emitter has no live track. For `models-v1` it is well calibrated
+on the simulated test chirps (expected calibration error 0.013); this was
+not checked for `models-v2`. Simulated tracks are
 noise-free; real tracks add the tracker's error, so on real data the
 confidence is an upper bound.
 
 YOLO26 bundles predict no emitter: their rows get `assign_status =
 "no_emitter"`. Assign them yourself if needed (e.g. nearest track to the
 box's lower edge plus an offset), knowing that this baseline was correct
-for 0.648 of the simulated test chirps, against 0.914 for the emitter head.
+for 0.648 of the simulated test chirps, against 0.914 for the emitter head
+(both with the `models-v1` detector).
 
 ## Checking the pipeline
 

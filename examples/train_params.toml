@@ -1,5 +1,7 @@
 # Chirp-parameter decoder (height, FWHM, 10 % width, undershoot): the settings
-# of the released decoder (run v4-dualhead-sim-v4-r2). Every key is optional;
+# of the released decoders (models-v2: run v4r-single-s3, then
+# `train params-recalibrate` without template 1598; models-v1: run
+# v4-dualhead-sim-v4-r2). Every key is optional;
 # chirpdetector.params.training lists the defaults.
 #
 #   chirpdetector train params examples/train_params.toml \

@@ -13,8 +13,9 @@ in:
 | `dualhead` (default) | RT-DETRv2 (ResNet18-vd by default, COCO weights) with an emitter head | boxes and the emitter's baseline EODf | nearest live track to the predicted EODf |
 | `ultralytics-yolo` | YOLO26 (`yolo26s` by default), NMS-free one-to-one head | boxes only | none (`assign_status = "no_emitter"`) |
 
-Start from the example configs; they hold the settings of the released
-models:
+Start from the example configs. `train_dualhead.toml` holds the settings of
+the `models-v1` detector; the current one (`models-v2`) differs in the
+dataset and the two keys named in its header:
 
 ```sh
 chirpdetector train detector examples/train_dualhead.toml --dataset DATASET --run-dir runs/dualhead
@@ -31,8 +32,7 @@ chirpdetector train detector examples/train_yolo26s.toml  --dataset DATASET --ru
 
 ## Dual-head config
 
-[`examples/train_dualhead.toml`](../examples/train_dualhead.toml), the
-settings of the released detector, abridged:
+[`examples/train_dualhead.toml`](../examples/train_dualhead.toml), abridged:
 
 ```toml
 seed = 0
@@ -164,9 +164,13 @@ final epoch 1: loss 139.802 | P 0.028 R 0.625 F1 0.053 AP 0.060 | emitter MAE 12
 bundle: train_dh/final/bundle
 ```
 
-The released dual-head model trained on the 64,800 training tiles of
-sim_v4 at batch 16 (bf16 on an RTX 4080, peak 3.1 GiB of GPU memory); early
-stopping ended it after 22 of 30 epochs, and epoch 16 was shipped.
+The released dual-head model (`models-v2`) trained on 72,900 training tiles
+(single-window tiles of the `train_v4r` scenes) at batch 16 (bf16 on an
+RTX 4080) for all 30 epochs; epoch 17 was shipped, the best of that run by
+validation fitness, and the run the best of three seeds. The `models-v1`
+detector trained on the 64,800 training tiles of sim_v4 (peak 3.1 GiB of
+GPU memory); early stopping ended it after 22 of 30 epochs, and epoch 16
+was shipped.
 
 ## Adding a model
 
