@@ -1,6 +1,10 @@
 # Dual-head RT-DETRv2-r18: chirp boxes and the emitter's EODf in one pass.
-# The settings of the released detector (run dualhead_r18_sim_v4_r1, best
-# epoch 16 on sim_v4). Needs the `dualhead` extra.
+# The settings of the models-v1 detector (run dualhead_r18_sim_v4_r1, best
+# epoch 16 on sim_v4). The current detector (models-v2, run
+# dualhead_r18_single_v4r_s3, best epoch 17) was trained on single-window
+# tiles of train_v4r (docs/datasets.md) with seed = 3 (the best of seeds 1-3
+# by validation fitness) and patience = 0 (no early stopping), everything
+# else as below.
 #
 #   chirpdetector train detector examples/train_dualhead.toml \
 #       --dataset DATASET --run-dir RUN

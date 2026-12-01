@@ -14,7 +14,8 @@ with 15 electrodes. Left: ten seconds of the recording (the detector's
 205-ms spectrogram, power summed over the electrodes); each box is a
 detected chirp in the colour of the fish it was assigned to. Right: height
 and full width at half maximum, from the decoder, of all 7,519 chirps of the
-6-hour recording (621 wider than 80 ms are off the axis).</sub>
+6-hour recording (621 wider than 80 ms are off the axis). Made with the models of
+chirpdetector 2.0.0 (`models-v1`).</sub>
 
 ## Install
 
@@ -60,11 +61,11 @@ chirps = predict_span(
 
 | test | precision | recall | emitter correct |
 |---|---|---|---|
-| hand-labelled real recordings (365 chirps) | 0.938 | 0.992 | no ground truth |
-| simulated test scenes (unseen fish and backgrounds) | 0.976 | 0.957 | 0.914 |
+| hand-labelled real recordings (365 chirps) | 0.940 | 0.992 | no ground truth |
+| simulated test scenes (unseen fish and backgrounds) | 0.967 | 0.960 | 0.929 |
 
-In a blind test on 1,010 simulated items, the detector found 96.3 % of the
-chirps and an expert labeller 92.4 %; with the right emitter, 86.8 % and
+In a blind test on 1,010 simulated items, the detector found 97.8 % of the
+chirps and an expert labeller 92.4 %; with the right emitter, 90.1 % and
 81.2 %. The previous detector (v1) reached a recall of 0.701 on the same
 real labels. [Limitations](docs/limitations.md) says what these numbers do
 and do not show.
@@ -88,9 +89,12 @@ Start at [docs/README.md](docs/README.md).
 
 ## Versions and license
 
-This is version 2 (tag `v2.0.0`). The detector of the chirp competition
-paper (2024) is tag `paper-chirp-competition-v1`; v2 shares no models or
-data formats with it.
+This is version 2 (tag `v2.1.0`). Its default models (release `models-v2`)
+are the ones behind the detections of the revised chirp competition paper;
+the defaults of 2.0.0 (`models-v1`) stay available by name
+([Pretrained models](docs/models.md#earlier-models)). The detector of the
+paper's first version (2024) is tag `paper-chirp-competition-v1`; v2 shares
+no models or data formats with it.
 
 MIT. `chirpdetector.preprocessing.clicks` is ported from audian and
 wavetracker (GPL); see its module docstring.

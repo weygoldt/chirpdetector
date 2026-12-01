@@ -17,8 +17,10 @@ from chirpdetector.pipeline.run import RunSummary, load_models
 
 from ..release import Release
 
-DETECTOR = "pretrained:dualhead-rtdetrv2-r18-sim_v4"
-DECODER = "pretrained:decoder-dualhead-sim_v4"
+DETECTOR = "pretrained:dualhead-rtdetrv2-r18-single-sim_v4r"
+DECODER = "pretrained:decoder-dualhead-single-sim_v4r"
+DETECTOR_V1 = "pretrained:dualhead-rtdetrv2-r18-sim_v4"
+DECODER_V1 = "pretrained:decoder-dualhead-sim_v4"
 
 
 def _config(**models: object) -> Any:
@@ -46,6 +48,15 @@ def test_models_default_to_the_pretrained_ones() -> None:
         _config(detector="pretrained:decoder")
     with pytest.raises(ConfigError, match="unknown pretrained model"):
         _config(detector="pretrained:yolo")
+
+
+def test_the_previous_models_stay_available_as_a_pair() -> None:
+    previous = _config(detector=DETECTOR_V1)
+    assert (previous.models.detector, previous.models.decoder) == (
+        DETECTOR_V1,
+        DECODER_V1,
+    )
+    assert previous.detection_hash() != _config().detection_hash()
 
 
 def test_another_default_model_is_another_run(

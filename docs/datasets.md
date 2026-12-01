@@ -15,9 +15,11 @@ DATASET/
 ```
 
 - **Images** are tiles of the front end's normalised spectrogram: 3.2 s x
-  500-1500 Hz, 640 x 205 pixels (5 ms hop, 4.88 Hz bins), channel 0 the
-  0.2048-s window, channels 1 and 2 the 0.0512-s and 0.0128-s windows. Row 0
-  is the highest frequency. Every image has the same size, so a detector
+  500-1500 Hz, 640 x 205 pixels (5 ms hop, 4.88 Hz bins). By default,
+  channel 0 is the 0.2048-s window and channels 1 and 2 are the 0.0512-s and
+  0.0128-s windows. A front end with fewer windows fills the other channels
+  (`tiling.channel_fill`): the released detector's tiles (`models-v2`)
+  repeat the 0.2048-s window in all three. Row 0 is the highest frequency. Every image has the same size, so a detector
   never rescales a spectrogram.
 - **Geometry**: every image stores the exact map between its pixels and
   absolute time and frequency; boxes are stored in seconds and Hz and, for
@@ -50,8 +52,13 @@ chirpdetector data build-scenes --out DATASET \
 
 `SCENES_DIR` is a directory of scenes or a quoted glob. `--split` assigns
 splits by seed range (or fractions with `--split-seed`); `--split-dir`
-assigns the scenes of a directory to a split (the released detector's
-dataset `sim_v4` was built this way from `train_v4/{train,val,test}`).
+assigns the scenes of a directory to a split (the `models-v1` detector's
+dataset `sim_v4` was built this way from `train_v4/{train,val,test}`). The
+command line builds three-window tiles; the single-window ones of
+`models-v2` were built from Python, with
+`spectrogram=SpectrogramConfig(extra_windows_s=())` and
+`layout=TileLayout(channel_fill="reference", ...)` in the
+`SceneDatasetConfig` (`chirpdetector.data.scenes`).
 `--limit N` builds from the first N scenes only.
 
 For each scene: the recording is cleaned of clicks as inference will clean

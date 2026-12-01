@@ -132,8 +132,9 @@ In the pipeline's table these are `pp_drop_reason`, `pp_harmonic_of_track`,
 ## Effect
 
 On the simulated test tiles (9,401 chirps) at score 0.5, post-processing
-removed 111 of the dual-head detector's 336 false positives and one true
-positive (precision 0.964 -> 0.976, recall 0.957 -> 0.957), and 72 of
-YOLO26s's 173 (precision 0.981 -> 0.989, recall 0.952). On the hand-labelled
+removed 86 of the `models-v2` detector's 393 false positives and one true
+positive (precision 0.958 -> 0.967, recall 0.960 -> 0.960), 111 of the
+`models-v1` detector's 336 and one true positive (precision
+0.964 -> 0.976, recall 0.957 -> 0.957), and 72 of YOLO26s's 173 (precision 0.981 -> 0.989, recall 0.952). On the hand-labelled
 recordings no true positive was lost at any threshold; the copies there lie
 above the labelled bands and did not count either way.

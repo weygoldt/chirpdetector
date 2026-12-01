@@ -35,8 +35,8 @@ plateau of H Hz lasting a whole period gives a height of H.
 
 ## Input
 
-The decoder sees the detector's own spectrogram (all three analysis
-windows) on a 3.2-s canvas centred on the box, normalised like a detector
+The decoder sees the detector's own spectrogram (one analysis window for
+`models-v2`, three for `models-v1`) on a 3.2-s canvas centred on the box, normalised like a detector
 tile, resampled to 96 x 96 over the box plus 15 % margins, plus the log box
 duration and height. `chirpdetector.params.crops.decoder_inputs` is the one
 function that makes this input for training, evaluation and inference. A
@@ -88,18 +88,18 @@ Which to use:
 
 ## Accuracy
 
-On 7,678 simulated test chirps of fish whose templates the decoder never
+On 7,779 simulated test chirps of fish whose templates the decoder never
 saw (detected at score >= 0.5, on real background recordings), calibrated
-estimates, median absolute error: height 9.54 Hz (6.7 %), FWHM 1.16 ms
-(9.8 %), 10 % width 1.58 ms (7.0 %), undershoot 1.52 Hz (36.0 %). The
-shrinkage slope (estimate on truth, logs) rose from 0.933 to 0.976 for the
-height and from 0.970 to 1.038 for the FWHM. Reading the parameters off the
+estimates, median absolute error: height 9.99 Hz (7.0 %), FWHM 1.13 ms
+(9.5 %), 10 % width 1.65 ms (7.2 %), undershoot 1.48 Hz (35.1 %). The
+shrinkage slope (estimate on truth, logs) rose from 0.926 to 0.965 for the
+height and from 0.958 to 1.000 for the FWHM. Reading the parameters off the
 detection box instead gives a median height error of 24 Hz and a FWHM error
-of 234 ms. 5.2 % of matched test boxes were flagged outside the validated
+of 234 ms. 3.9 % of matched test boxes were flagged outside the validated
 domain.
 
 On 513 big, long chirps extracted from the competition recordings, the
-decoder agreed with an independent per-period trace estimate to a median
+previous decoder (`models-v1`; not repeated for the current one) agreed with an independent per-period trace estimate to a median
 of 17.7 Hz (height), 24.5 ms (FWHM) and 7.5 ms (10 % width). Small real
 chirps were not checked against an independent reference
 ([Limitations](limitations.md)).

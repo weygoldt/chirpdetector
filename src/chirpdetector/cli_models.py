@@ -57,7 +57,7 @@ def download_command(
     names: Annotated[
         list[str] | None,
         typer.Argument(
-            help="Model names or aliases (default: every published model).",
+            help="Model names or aliases (default: the default models).",
             show_default=False,
         ),
     ] = None,
@@ -66,7 +66,7 @@ def download_command(
     ] = False,
 ) -> None:
     """Download models into the cache (checked against their published sha256)."""
-    models = [_model(n) for n in names] if names else pretrained.list_models()
+    models = [_model(n) for n in names or pretrained.ALIASES]
     for model in models:
         try:
             directory = pretrained.download(model.name, force=force)
