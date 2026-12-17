@@ -140,5 +140,7 @@ chirpdetector evaluate params params_run/bundle --scenes split_scenes --no-real 
 ```
 
 Both finished in about 30 s and 10 s (with warnings that the cluster tests
-need more chirps). The released decoder took 35 epochs on the 3,000
-sim_v4 scenes.
+need more chirps). The released decoder trained for 40 epochs on the
+training scenes of `train_v4r` (epoch 35 kept). Its calibration was then
+refitted with `train params-recalibrate`, leaving out one wrong template
+([Limitations](limitations.md)).

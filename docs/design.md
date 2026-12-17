@@ -15,13 +15,19 @@ resolution across the band. The front end is therefore a linear-frequency
 power spectrogram of 500-1500 Hz with 4.88 Hz bins.
 
 The bins come from the long analysis window (0.2048 s), which is what
-separates close fish but smears a 10-30 ms chirp over 200 ms. Shorter
-windows (0.0512 s and 0.0128 s) show the chirp's shape. Rather than trading
-one for the other, the three windows are computed on one frequency grid
-(shorter windows zero-padded to the long window's FFT length, all frames
-centred on the same sample) and stacked as the image's three channels. The
-detector sees the long window's frequency resolution and the short windows'
-time resolution at once.
+separates close fish but smears a 10-30 ms chirp over 200 ms. The front end
+can add shorter windows (0.0512 s and 0.0128 s, which show the chirp's
+shape) on the same frequency grid (zero-padded to the long window's FFT
+length, all frames centred on the same sample) as the image's other two
+channels. The first released detector (`models-v1`) used all three
+windows. The current one (`models-v2`) reads the 0.2048-s window alone,
+repeated in all three channels: both front ends were trained on the same
+scenes with three seeds each, and the short windows brought no consistent
+gain. Their one clear advantage was in very fast trains, at less than
+125 ms between a fish's chirps (recall at score >= 0.8: 0.910 against
+0.892). What improved rapid trains was the training data: adding scenes
+of rapid chirping raised that recall from 0.679 (`models-v1`) to 0.890
+(`models-v2`).
 
 Electrodes are summed in linear power, never in dB (v1 summed dB values,
 i.e. multiplied powers). Each tile is normalised to a fixed 60 dB range
@@ -75,10 +81,12 @@ query's emitter belongs to exactly one chirp. The loss (matching,
 varifocal and box losses on every decoder layer and the denoising groups)
 is reused from `transformers`; the emitter head adds one L1 term.
 
-On the simulated test chirps this assignment was correct for 0.914 of the
-detected chirps (0.875 when the two closest fish were less than 10 Hz
-apart), against 0.648 for the nearest track to the box's lower edge plus
-the median offset. YOLO26, also NMS-free, is kept as the box-only
+With the `models-v1` detector, this assignment was correct for 0.914 of the
+detected simulated test chirps (0.875 when the two closest fish were less
+than 10 Hz apart), against 0.648 for the nearest track to the box's lower
+edge plus the median offset. The `models-v2` detector was not scored on
+that chirp set; `evaluate detections` gives 0.929 for it and 0.921 for
+`models-v1` ([performance](README.md#performance-of-the-released-models)). YOLO26, also NMS-free, is kept as the box-only
 alternative; its boxes are as good, but it cannot assign.
 
 ## Simulated training data on real backgrounds

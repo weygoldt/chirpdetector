@@ -20,7 +20,7 @@ recording (raw, any sampling rate)          wavetracker tracks
 click removal (>= 9 electrodes)                   |
    |                                              |
    v                                              |
-3-window linear-frequency spectrogram,            |
+linear-frequency spectrogram (205-ms window),     |
 500-1500 Hz, 3.2-s tiles                          |
    |                                              |
    v                                              v
@@ -79,12 +79,17 @@ Background and reference
 
 ## Performance of the released models
 
-| test | dual-head | YOLO26s (box only) | v1 (2024) |
-|---|---|---|---|
-| hand-labelled real recordings, 365 chirps, precision / recall / F1 at 0.5 | 0.938 / 0.992 / 0.964 | 0.947 / 0.984 / 0.965 | 1.000 / 0.701 / 0.824 |
-| simulated test scenes, after post-processing | 0.976 / 0.957 / 0.966 | 0.989 / 0.952 / 0.970 | |
-| emitter correct (simulated, detected chirps) | 0.914 | | |
+`models-v2` is the default (one spectrogram window), `models-v1` the default
+of chirpdetector 2.0.0 (three windows). Both are scored the same way.
+
+| test | models-v2 | models-v1 | YOLO26s (box only) | v1 (2024) |
+|---|---|---|---|---|
+| hand-labelled real recordings, 365 chirps, precision / recall / F1 at 0.5 | 0.940 / 0.992 / 0.965 | 0.938 / 0.992 / 0.964 | 0.947 / 0.984 / 0.965 | 1.000 / 0.701 / 0.824 |
+| simulated test scenes, after post-processing | 0.967 / 0.960 / 0.964 | 0.976 / 0.957 / 0.966 | 0.989 / 0.952 / 0.970 | |
+| emitter correct (simulated, detected chirps) | 0.929 | 0.921 | | |
+| blind benchmark: recall / false alarms / right emitter | 0.978 / 0.022 / 0.901 | 0.963 / 0.090 / 0.868 | 0.974 / 0.049 / – | 0.438 / 0.015 / – |
 
 Decoder, simulated test chirps of unseen fish, median absolute error:
-height 9.5 Hz (6.7 %), FWHM 1.16 ms (9.8 %). Blind benchmark on 1,010
-simulated items: recall 0.963 (model) vs 0.924 (expert labeller).
+height 10.0 Hz (7.0 %), FWHM 1.13 ms (9.5 %). In the blind benchmark (1,010
+simulated items), the expert labeller's recall was 0.924, the false-alarm
+rate 0.083, and the right emitter 0.812.

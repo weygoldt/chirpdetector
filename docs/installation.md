@@ -20,7 +20,7 @@ name belongs to an unrelated package.
 These commands install the latest `main`. To pin a release, add its tag:
 
 ```sh
-uv pip install "chirpdetector @ git+https://github.com/weygoldt/chirpdetector@v2.0.0"
+uv pip install "chirpdetector @ git+https://github.com/weygoldt/chirpdetector@v2.1.0"
 ```
 
 Versions of chirpdetector up to `main` 341fee5 found gridtools through a

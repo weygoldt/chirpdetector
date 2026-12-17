@@ -6,6 +6,11 @@ import os
 from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 
+# typer forces colour codes into --help and usage errors on GitHub Actions
+# (read when typer.rich_utils is imported), which splits the option names the
+# CLI tests look for.
+os.environ["_TYPER_FORCE_DISABLE_TERMINAL"] = "1"
+
 import matplotlib
 
 matplotlib.use("Agg")

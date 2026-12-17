@@ -122,14 +122,19 @@ contrast (never from the benchmark's scenes, `--exclude`).
 1,010 blind items (695 from the edge-case set, 315 from the first set), one
 expert labeller, models at score >= 0.5:
 
-| | human | dual-head | YOLO26s | v1 |
-|---|---|---|---|---|
-| recall on true chirps | 0.924 | 0.963 | 0.974 | 0.438 |
-| recall, reweighted to all visible test chirps | 0.948 | 0.968 | 0.964 | 0.489 |
-| false-alarm rate, all negatives | 0.083 | 0.090 | 0.049 | 0.015 |
-| chirp found with the right emitter | 0.812 | 0.868 | | |
+| | human | dual-head, `models-v2` | dual-head, `models-v1` | YOLO26s | v1 |
+|---|---|---|---|---|---|
+| recall on true chirps | 0.924 | 0.978 | 0.963 | 0.974 | 0.438 |
+| recall, reweighted to all visible test chirps | 0.948 | 0.985 | 0.968 | 0.964 | 0.489 |
+| false-alarm rate, all negatives | 0.083 | 0.022 | 0.090 | 0.049 | 0.015 |
+| chirp found with the right emitter | 0.812 | 0.901 | 0.868 | | |
 
-The dual-head model was better than the human below -20 dB SNR (0.811 vs
+The negatives include false alarms of earlier models (`models-v1` among
+them), which counts against those models but not against `models-v2`: on
+these items its false-alarm rate was 0.032, that of `models-v1` 0.160 and
+the human's 0.073.
+
+The `models-v1` dual-head model was better than the human below -20 dB SNR (0.811 vs
 0.609), at ΔF below 10 Hz, on scenes with few electrodes and on harmonic
 copies, and worse on false alarms among other models' detections (0.160 vs
 0.073). The human's test-retest agreement on 30 repeated pairs was 0.900

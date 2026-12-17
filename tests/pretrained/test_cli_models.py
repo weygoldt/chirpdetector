@@ -30,7 +30,10 @@ def test_list_shows_the_models_and_their_cache_state(release: Release) -> None:
     assert row.split()[-1] == "cached"
 
 
-def test_download_fetches_every_model_or_the_named_ones(release: Release) -> None:
+def test_download_fetches_the_default_models_or_the_named_ones(
+    release: Release,
+) -> None:
+    old = release.publish(release.fake_bundle("old"), "fake-detector-v0")
     det = release.publish(release.fake_bundle("a"), "fake-detector-v1")
     dec = release.publish(release.fake_bundle("b"), "fake-decoder-v1", "decoder")
     result = runner.invoke(app, ["models", "download"])
@@ -44,6 +47,10 @@ def test_download_fetches_every_model_or_the_named_ones(release: Release) -> Non
     result = runner.invoke(app, ["models", "download", "decoder", "--force"])
     assert result.exit_code == 0, result.output
     assert release.server.requests[-1] == dec.asset
+    # a model that is no default any more is fetched by name only
+    assert old.asset not in release.server.requests
+    assert runner.invoke(app, ["models", "download", old.name]).exit_code == 0
+    assert release.server.requests[-1] == old.asset
 
 
 def test_path_prints_the_bundle_directory(release: Release) -> None:

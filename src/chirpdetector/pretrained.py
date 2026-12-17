@@ -1,17 +1,17 @@
 """Pretrained models: downloaded on first use, cached per user.
 
-The published models are assets of a GitHub release of chirpdetector
-(`RELEASE`). Each is a zip holding one bundle directory
+The published models are assets of GitHub releases of chirpdetector (each
+entry names its own; `RELEASE` holds the default ones). Each is a zip holding one bundle directory
 (`chirpdetector.bundle` for the detector, `chirpdetector.params.bundle`
 for the chirp-parameter decoder). `REGISTRY` lists them under stable,
 versioned names; `ALIASES` maps ``"detector"`` and ``"decoder"`` to the
-default ones::
+default ones. Models of earlier releases stay available under their names::
 
     from chirpdetector import pretrained
 
     pretrained.list_models()            # what is published
     pretrained.path("detector")         # bundle directory, downloaded if missing
-    pretrained.download("decoder-dualhead-sim_v4")
+    pretrained.download("decoder-dualhead-single-sim_v4r")
 
 The loaders accept references to them: ``load_bundle("default")`` is the
 default detector, ``load_params_bundle("default")`` (and so
@@ -23,7 +23,7 @@ Cache
 -----
 ``$CHIRPDETECTOR_CACHE``, else ``$XDG_CACHE_HOME/chirpdetector``, else
 ``~/.cache/chirpdetector``; one bundle directory per model name
-(``CACHE/dualhead-rtdetrv2-r18-sim_v4/bundle.json``, ...). A download goes
+(``CACHE/dualhead-rtdetrv2-r18-single-sim_v4r/bundle.json``, ...). A download goes
 to a temporary file in the cache, its size and sha256 are checked against
 the registry, it is unpacked into a temporary directory, the bundle's
 weights are checked against the registry's hash, and the directory is
@@ -92,8 +92,8 @@ __all__ = [
 
 log = logging.getLogger(__name__)
 
-RELEASE = "models-v1"
-"""GitHub release that holds the assets of `REGISTRY`."""
+RELEASE = "models-v2"
+"""GitHub release that holds the default models (`ALIASES`)."""
 RELEASES_URL = "https://github.com/weygoldt/chirpdetector/releases/download"
 ENV_CACHE = "CHIRPDETECTOR_CACHE"
 ENV_OFFLINE = "CHIRPDETECTOR_OFFLINE"
@@ -164,10 +164,40 @@ class PretrainedModel:
 
 
 _DETECTOR = PretrainedModel(
+    name="dualhead-rtdetrv2-r18-single-sim_v4r",
+    kind="detector",
+    description=(
+        "dual-head RT-DETRv2-r18 on one 205-ms spectrogram: chirp boxes and the "
+        "emitter's EOD frequency (trained on sim_v4r)"
+    ),
+    asset="chirpdetector-dualhead-rtdetrv2-r18-single-sim_v4r.zip",
+    size=77_683_280,
+    sha256="96ae9d15079664b72619cc1086114be6b4c42390b00bbdb3b428ccc4abb0a97a",
+    directory="chirpdetector-dualhead-rtdetrv2-r18-single-sim_v4r",
+    weights_sha256="0ee36061dc93eac453c349405fa9e7d705ec9278ebc9a98a85093e8bf6396a3b",
+)
+_DECODER = PretrainedModel(
+    name="decoder-dualhead-single-sim_v4r",
+    kind="decoder",
+    description=(
+        "chirp-parameter decoder (height, FWHM, width at 10 %, undershoot) "
+        "for the boxes of dualhead-rtdetrv2-r18-single-sim_v4r"
+    ),
+    asset="chirpdetector-decoder-dualhead-single-sim_v4r.zip",
+    size=3_147_007,
+    sha256="fa2780a20d449cf23e3f68c86be455c1899988057114f6311d2e65e2567e833d",
+    directory="chirpdetector-decoder-dualhead-single-sim_v4r",
+    weights_sha256="e7df2de876d004ab8a6b6d3b704c4d8d6a855cdb3aa945ecf2e8b070e38464f1",
+    detector=_DETECTOR.name,
+)
+# Release models-v1 (the defaults of chirpdetector 2.0.0): three spectrogram
+# windows as the image's channels. The decoder's calibration there still
+# includes an octave-error template (docs/models.md).
+_DETECTOR_V1 = PretrainedModel(
     name="dualhead-rtdetrv2-r18-sim_v4",
     kind="detector",
     description=(
-        "dual-head RT-DETRv2-r18: chirp boxes and the emitter's EOD frequency "
+        "previous default: dual-head RT-DETRv2-r18 on three spectrogram windows "
         "(trained on sim_v4)"
     ),
     asset="chirpdetector-dualhead-rtdetrv2-r18-sim_v4.zip",
@@ -175,24 +205,28 @@ _DETECTOR = PretrainedModel(
     sha256="e005d9362414bd6222eae069ba955acb2c2bd4aaa7d0a29caa26eac0c2370d64",
     directory="chirpdetector-dualhead-rtdetrv2-r18-sim_v4",
     weights_sha256="9fcdef3c4371bbaee0eca75f5614aaf254bb920e42b72896d32c1c11c9bc0754",
+    release="models-v1",
 )
-_DECODER = PretrainedModel(
+_DECODER_V1 = PretrainedModel(
     name="decoder-dualhead-sim_v4",
     kind="decoder",
     description=(
-        "chirp-parameter decoder (height, FWHM, width at 10 %, undershoot) "
-        "for the boxes of dualhead-rtdetrv2-r18-sim_v4"
+        "previous default: chirp-parameter decoder for the boxes of "
+        "dualhead-rtdetrv2-r18-sim_v4"
     ),
     asset="chirpdetector-decoder-dualhead-sim_v4.zip",
     size=3_345_930,
     sha256="62b22a8846e4b1511190d0a791e11631ec0792d8c2529224460c8d397e9b263b",
     directory="chirpdetector-decoder-dualhead-sim_v4",
     weights_sha256="c0801c565a4b4803075d825e3cf29653e0176db07f243fa54a7cbde996e9414c",
-    detector=_DETECTOR.name,
+    release="models-v1",
+    detector=_DETECTOR_V1.name,
 )
 
-REGISTRY: dict[str, PretrainedModel] = {m.name: m for m in (_DETECTOR, _DECODER)}
-"""Published models by name."""
+REGISTRY: dict[str, PretrainedModel] = {
+    m.name: m for m in (_DETECTOR, _DECODER, _DETECTOR_V1, _DECODER_V1)
+}
+"""Published models by name, the default ones first."""
 ALIASES: dict[str, str] = {"detector": _DETECTOR.name, "decoder": _DECODER.name}
 """The default model of each kind; ``"default"`` refers to these."""
 

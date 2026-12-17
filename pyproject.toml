@@ -1,6 +1,6 @@
 [project]
 name = "chirpdetector"
-version = "2.0.0"
+version = "2.1.0"
 description = "Detect chirps of wave-type weakly electric fish in grid recordings and assign them to their emitters."
 readme = "README.md"
 license = "MIT"

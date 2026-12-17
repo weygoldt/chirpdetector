@@ -33,22 +33,38 @@ def _contents(directory: Path) -> list[str]:
 def test_registry_lists_the_published_models(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv(pretrained.ENV_MODELS_URL)
     names = [m.name for m in pretrained.list_models()]
-    assert names == ["dualhead-rtdetrv2-r18-sim_v4", "decoder-dualhead-sim_v4"]
+    assert names == [
+        "dualhead-rtdetrv2-r18-single-sim_v4r",
+        "decoder-dualhead-single-sim_v4r",
+        "dualhead-rtdetrv2-r18-sim_v4",
+        "decoder-dualhead-sim_v4",
+    ]
     detector = pretrained.get_model("detector")
     decoder = pretrained.get_model("decoder")
-    assert detector is pretrained.get_model("dualhead-rtdetrv2-r18-sim_v4")
+    assert detector is pretrained.get_model("dualhead-rtdetrv2-r18-single-sim_v4r")
     assert (detector.kind, decoder.kind) == ("detector", "decoder")
     assert decoder.detector == detector.name
     assert detector.url == (
+        "https://github.com/weygoldt/chirpdetector/releases/download/models-v2/"
+        "chirpdetector-dualhead-rtdetrv2-r18-single-sim_v4r.zip"
+    )
+    assert detector.size == 77_683_280
+    assert detector.sha256.startswith("96ae9d150796")
+    assert detector.weights_sha256.startswith("0ee36061dc93")
+    assert decoder.size == 3_147_007
+    assert decoder.sha256.startswith("fa2780a20d44")
+    assert decoder.weights_sha256.startswith("e7df2de876d0")
+    # the previous default models keep their own release and stay a pair
+    old_detector = pretrained.get_model("dualhead-rtdetrv2-r18-sim_v4")
+    old_decoder = pretrained.get_model("decoder-dualhead-sim_v4")
+    assert old_detector.release == old_decoder.release == "models-v1"
+    assert old_detector.url == (
         "https://github.com/weygoldt/chirpdetector/releases/download/models-v1/"
         "chirpdetector-dualhead-rtdetrv2-r18-sim_v4.zip"
     )
-    assert detector.size == 77_619_777
-    assert detector.sha256.startswith("e005d9362414")
-    assert detector.weights_sha256.startswith("9fcdef3c4371")
-    assert decoder.size == 3_345_930
-    assert decoder.sha256.startswith("62b22a8846e4")
-    assert decoder.weights_sha256.startswith("c0801c565a4b")
+    assert old_detector.weights_sha256.startswith("9fcdef3c4371")
+    assert old_decoder.weights_sha256.startswith("c0801c565a4b")
+    assert old_decoder.detector == old_detector.name
     with pytest.raises(KeyError, match="unknown pretrained model"):
         pretrained.get_model("yolo26s")
 
